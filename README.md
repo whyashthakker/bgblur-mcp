@@ -27,10 +27,8 @@ server consistently.
 - Blur image backgrounds
 - Remove image backgrounds
 - Blur faces in images and videos
-- Anonymize faces in videos
 - Blur license plates in images and videos
 - Blur an arbitrary described object in images and videos (non-identity-targeted)
-- Detect NSFW content
 - Check async job status
 - Upload local image and video files from the local stdio MCP server
 - Check remaining credits
@@ -52,8 +50,6 @@ POST /api/v1/videos/background-blur
 POST /api/v1/videos/face-blur
 POST /api/v1/videos/license-plate-blur
 POST /api/v1/videos/blur-anything
-POST /api/v1/videos/face-anonymization
-POST /api/v1/detect/nsfw
 GET  /api/v1/jobs/{job_id}
 POST /api/v1/uploads/image
 POST /api/v1/uploads/video
@@ -222,8 +218,7 @@ Async output:
 Blur whatever is described in a free-text prompt, anywhere it appears in an
 image or video (e.g. `"the red car"` or `"all phone screens"`). The prompt
 must describe an object, not a person's face or identity — use `blur_faces`
-or `face_anonymization` for that; this tool rejects identity-targeted
-prompts.
+for that; this tool rejects identity-targeted prompts.
 
 Input:
 
@@ -234,33 +229,6 @@ Input:
   "prompt": "the red car",
   "blur_strength": 0.7,
   "pixelated": false
-}
-```
-
-### `face_anonymization`
-
-Anonymize every face in a video so people in it cannot be identified, while
-keeping the rest of the video unchanged. This is an asynchronous operation;
-use `get_job_status` with the returned `job_id` to retrieve the result.
-
-Input:
-
-```json
-{
-  "video_url": "https://example.com/video.mp4"
-}
-```
-
-### `detect_nsfw`
-
-Detect whether image or video content is unsafe.
-
-Input:
-
-```json
-{
-  "media_url": "https://example.com/image.jpg",
-  "media_type": "image"
 }
 ```
 

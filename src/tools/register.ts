@@ -9,12 +9,10 @@ import type {
 import type { BgblurClient } from "../bgblur-client.js";
 import {
   blurAnythingSchema,
-  faceAnonymizationSchema,
   blurBackgroundSchema,
   blurFacesSchema,
   blurLicensePlatesSchema,
   blurVideoBackgroundSchema,
-  detectNsfwSchema,
   emptySchema,
   getJobStatusSchema,
   removeBackgroundSchema,
@@ -57,9 +55,7 @@ const TOOL_META: Record<string, ToolMeta> = {
   blur_faces: { title: "Blur Faces", annotations: PROCESS },
   blur_license_plates: { title: "Blur License Plates", annotations: PROCESS },
   blur_video_background: { title: "Blur Video Background", annotations: PROCESS },
-  detect_nsfw: { title: "Detect NSFW Content", annotations: READ_ONLY },
   blur_anything: { title: "Blur Anything", annotations: PROCESS },
-  face_anonymization: { title: "Anonymize Faces In Video", annotations: PROCESS },
   get_job_status: { title: "Get Job Status", annotations: READ_ONLY },
 };
 
@@ -280,31 +276,10 @@ export function registerTools(
   );
 
   defineTool(
-    "detect_nsfw",
-    TOOL_META["detect_nsfw"],
-    "This tool will scan an image or video and report whether it contains unsafe (NSFW) content. " +
-      "It takes the following arguments: " +
-      "- media_file or media_url (one required): The image/video to scan, either an uploaded file or a public URL. " +
-      "- media_type (str, required): 'image' or 'video'.",
-    detectNsfwSchema,
-    async (input, extra) => callTool(async () => {
-      const media_url = await resolveInput(getClient(extra), {
-        media_url: input.media_url,
-        media_file: input.media_file,
-        media_type: input.media_type,
-      });
-      return getClient(extra).post("/detect/nsfw", {
-        media_url: media_url,
-        media_type: input.media_type,
-      });
-    }),
-  );
-
-  defineTool(
     "blur_anything",
     TOOL_META["blur_anything"],
     "This tool will blur whatever you describe in a text prompt, anywhere it appears in an image or video (e.g. 'the red car' or 'all phone screens'). " +
-      "It cannot be used to target a person's face or identity; use blur_faces or face_anonymization for that. " +
+      "It cannot be used to target a person's face or identity; use blur_faces for that. " +
       "It takes the following arguments: " +
       "- media_file or media_url (one required): The image/video to process, either an uploaded file or a public URL. " +
       "- media_type (str, required): 'image' or 'video'. " +
@@ -342,28 +317,9 @@ export function registerTools(
   );
 
   defineTool(
-    "face_anonymization",
-    TOOL_META["face_anonymization"],
-    "This tool will anonymize every face in a video so people in it cannot be identified, while keeping the rest of the video unchanged. This is an asynchronous operation; use get_job_status with the returned job_id to retrieve the result. " +
-      "It takes the following argument: " +
-      "- media_file or video_url (one required): The video to process, either an uploaded file or a public URL.",
-    faceAnonymizationSchema,
-    async (input, extra) => callTool(async () => {
-      const media_url = await resolveInput(getClient(extra), {
-        media_url: input.video_url,
-        media_file: input.media_file,
-        media_type: "video",
-      });
-      return getClient(extra).post("/videos/face-anonymization", {
-        video_url: media_url,
-      });
-    }),
-  );
-
-  defineTool(
     "get_job_status",
     TOOL_META["get_job_status"],
-    "This tool will fetch the status and result of an asynchronous BGBlur job (returned by tools like blur_video_background or face_anonymization). " +
+    "This tool will fetch the status and result of an asynchronous BGBlur job (returned by tools like blur_video_background). " +
       "It takes the following argument: " +
       "- job_id (str, required): The job_id returned by the asynchronous tool call.",
     getJobStatusSchema,

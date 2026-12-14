@@ -72,12 +72,6 @@ export const blurVideoBackgroundSchema = {
     .describe("Limit processing to the first N seconds of the video (max 3600). Omit to process the full video."),
 };
 
-export const detectNsfwSchema = {
-  media_file: z.string().describe("Base64-encoded image/video or data URI. Use this or media_url.").optional(),
-  media_url: z.string().url().describe("Public URL of the image/video to scan. Use this or media_file.").optional(),
-  media_type: mediaTypeSchema,
-};
-
 export const getJobStatusSchema = {
   job_id: z.string().min(1).describe("The job_id returned by an asynchronous BGBlur tool call (e.g. a video job)."),
 };
@@ -102,7 +96,7 @@ export const blurAnythingSchema = {
     .max(520)
     .describe(
       "Natural-language description of what to blur (e.g. 'the red car' or 'all phone screens'). 1-520 characters. " +
-        "Must describe an object, not a person's face or identity — use blur_faces or face_anonymization for that.",
+        "Must describe an object, not a person's face or identity — use blur_faces for that.",
     ),
   blur_strength: blurStrengthSchema,
   pixelated: z.boolean().default(false).describe("If true, render the blur as visible pixelation instead of a smooth blur. Defaults to false."),
@@ -110,9 +104,4 @@ export const blurAnythingSchema = {
     .number()
     .optional()
     .describe("Pixelation block size when pixelated is true. Higher values produce larger, blockier pixels."),
-};
-
-export const faceAnonymizationSchema = {
-  media_file: z.string().describe("Base64-encoded video or video data URI. Use this or video_url.").optional(),
-  video_url: z.string().url().describe("Public URL of the video to process. Use this or media_file.").optional(),
 };
