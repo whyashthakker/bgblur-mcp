@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { blurBackgroundSchema, removeObjectFromVideoSchema } from "../src/schemas.js";
+import { blurAnythingSchema, blurBackgroundSchema } from "../src/schemas.js";
 
 describe("tool schemas", () => {
   it("applies blur background defaults", () => {
@@ -13,11 +13,12 @@ describe("tool schemas", () => {
     expect(parsed.output_format).toBe("png");
   });
 
-  it("rejects invalid object prompts", () => {
+  it("rejects invalid blur_anything prompts", () => {
     expect(() =>
-      z.object(removeObjectFromVideoSchema).parse({
-        video_url: "https://example.com/video.mp4",
-        object_text: "",
+      z.object(blurAnythingSchema).parse({
+        media_url: "https://example.com/video.mp4",
+        media_type: "video",
+        prompt: "",
       }),
     ).toThrow();
   });

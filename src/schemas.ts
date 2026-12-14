@@ -44,14 +44,6 @@ export const removeBackgroundSchema = {
   output_format: outputFormatSchema,
 };
 
-export const portraitEnhanceSchema = {
-  media_file: z.string().describe("Base64-encoded image or image data URI. Use this or image_url.").optional(),
-  image_url: z.string().url().describe("Public URL of the image to process. Use this or media_file.").optional(),
-  enhance_face: z.boolean().default(true).describe("If true, apply face enhancement. Defaults to true."),
-  depth_effect: z.boolean().default(true).describe("If true, apply a depth-of-field background effect. Defaults to true."),
-  output_format: outputFormatSchema,
-};
-
 export const blurFacesSchema = {
   media_file: z.string().describe("Base64-encoded image/video or data URI. Use this or media_url.").optional(),
   media_url: z.string().url().describe("Public URL of the image/video to process. Use this or media_file.").optional(),
@@ -80,18 +72,6 @@ export const blurVideoBackgroundSchema = {
     .describe("Limit processing to the first N seconds of the video (max 3600). Omit to process the full video."),
 };
 
-export const removeObjectFromVideoSchema = {
-  media_file: z.string().describe("Base64-encoded video or video data URI. Use this or video_url.").optional(),
-  video_url: z.string().url().describe("Public URL of the video to process. Use this or media_file.").optional(),
-  object_text: z.string().min(1).max(40).describe("Short text description of the object to remove (e.g. 'person', 'car', 'logo'). 1-40 characters."),
-  duration_seconds: z
-    .number()
-    .positive()
-    .max(60)
-    .optional()
-    .describe("Limit processing to the first N seconds of the video (max 60). Omit to process the full video."),
-};
-
 export const detectNsfwSchema = {
   media_file: z.string().describe("Base64-encoded image/video or data URI. Use this or media_url.").optional(),
   media_url: z.string().url().describe("Public URL of the image/video to scan. Use this or media_file.").optional(),
@@ -116,7 +96,14 @@ export const blurAnythingSchema = {
   media_file: z.string().describe("Base64-encoded image/video or data URI. Use this or media_url.").optional(),
   media_url: z.string().url().describe("Public URL of the image/video to process. Use this or media_file.").optional(),
   media_type: mediaTypeSchema,
-  prompt: z.string().min(1).max(520).describe("Natural-language description of what to blur (e.g. 'the red car' or 'all phone screens'). 1-520 characters."),
+  prompt: z
+    .string()
+    .min(1)
+    .max(520)
+    .describe(
+      "Natural-language description of what to blur (e.g. 'the red car' or 'all phone screens'). 1-520 characters. " +
+        "Must describe an object, not a person's face or identity — use blur_faces or face_anonymization for that.",
+    ),
   blur_strength: blurStrengthSchema,
   pixelated: z.boolean().default(false).describe("If true, render the blur as visible pixelation instead of a smooth blur. Defaults to false."),
   pixelation_strength: z

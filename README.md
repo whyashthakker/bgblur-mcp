@@ -26,10 +26,10 @@ server consistently.
 
 - Blur image backgrounds
 - Remove image backgrounds
-- Enhance portraits
 - Blur faces in images and videos
+- Anonymize faces in videos
 - Blur license plates in images and videos
-- Remove objects from videos
+- Blur an arbitrary described object in images and videos (non-identity-targeted)
 - Detect NSFW content
 - Check async job status
 - Upload local image and video files from the local stdio MCP server
@@ -45,13 +45,14 @@ The MCP server should call public API endpoints like:
 ```text
 POST /api/v1/images/blur-background
 POST /api/v1/images/remove-background
-POST /api/v1/images/portrait-enhance
 POST /api/v1/images/face-blur
 POST /api/v1/images/license-plate-blur
+POST /api/v1/images/blur-anything
 POST /api/v1/videos/background-blur
 POST /api/v1/videos/face-blur
 POST /api/v1/videos/license-plate-blur
-POST /api/v1/videos/object-removal
+POST /api/v1/videos/blur-anything
+POST /api/v1/videos/face-anonymization
 POST /api/v1/detect/nsfw
 GET  /api/v1/jobs/{job_id}
 POST /api/v1/uploads/image
@@ -163,21 +164,6 @@ Input:
 }
 ```
 
-### `portrait_enhance`
-
-Enhance a portrait and optionally apply a depth/background effect.
-
-Input:
-
-```json
-{
-  "image_url": "https://example.com/image.jpg",
-  "enhance_face": true,
-  "depth_effect": true,
-  "output_format": "png"
-}
-```
-
 ### `blur_faces`
 
 Blur faces in an image or video.
@@ -231,17 +217,37 @@ Async output:
 }
 ```
 
-### `remove_object_from_video`
+### `blur_anything`
 
-Remove a named object from a video.
+Blur whatever is described in a free-text prompt, anywhere it appears in an
+image or video (e.g. `"the red car"` or `"all phone screens"`). The prompt
+must describe an object, not a person's face or identity — use `blur_faces`
+or `face_anonymization` for that; this tool rejects identity-targeted
+prompts.
 
 Input:
 
 ```json
 {
-  "video_url": "https://example.com/video.mp4",
-  "object_text": "person",
-  "duration_seconds": 10
+  "media_url": "https://example.com/image.jpg",
+  "media_type": "image",
+  "prompt": "the red car",
+  "blur_strength": 0.7,
+  "pixelated": false
+}
+```
+
+### `face_anonymization`
+
+Anonymize every face in a video so people in it cannot be identified, while
+keeping the rest of the video unchanged. This is an asynchronous operation;
+use `get_job_status` with the returned `job_id` to retrieve the result.
+
+Input:
+
+```json
+{
+  "video_url": "https://example.com/video.mp4"
 }
 ```
 

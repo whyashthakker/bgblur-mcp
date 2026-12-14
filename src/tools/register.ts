@@ -17,12 +17,11 @@ import {
   detectNsfwSchema,
   emptySchema,
   getJobStatusSchema,
-  portraitEnhanceSchema,
   removeBackgroundSchema,
-  removeObjectFromVideoSchema,
   uploadImageSchema,
   uploadVideoSchema,
 } from "../schemas.js";
+import { assertNotIdentityTargeted } from "../utils/content-policy.js";
 import { readLocalUpload } from "../utils/local-file.js";
 import { resolveMediaInput } from "../utils/media-resolver.js";
 import { errorText, jsonText } from "../utils/response.js";
@@ -55,11 +54,9 @@ const TOOL_META: Record<string, ToolMeta> = {
   list_features: { title: "List Features", annotations: READ_ONLY },
   blur_background: { title: "Blur Image Background", annotations: PROCESS },
   remove_background: { title: "Remove Image Background", annotations: PROCESS },
-  portrait_enhance: { title: "Enhance Portrait", annotations: PROCESS },
   blur_faces: { title: "Blur Faces", annotations: PROCESS },
   blur_license_plates: { title: "Blur License Plates", annotations: PROCESS },
   blur_video_background: { title: "Blur Video Background", annotations: PROCESS },
-  remove_object_from_video: { title: "Remove Object From Video", annotations: PROCESS },
   detect_nsfw: { title: "Detect NSFW Content", annotations: READ_ONLY },
   blur_anything: { title: "Blur Anything", annotations: PROCESS },
   face_anonymization: { title: "Anonymize Faces In Video", annotations: PROCESS },
@@ -194,31 +191,6 @@ export function registerTools(
   );
 
   defineTool(
-    "portrait_enhance",
-    TOOL_META["portrait_enhance"],
-    "This tool will enhance a portrait photo, optionally sharpening the face and applying a depth-of-field background effect. " +
-      "It takes the following arguments: " +
-      "- media_file or image_url (one required): The image to process, either an uploaded file or a public URL. " +
-      "- enhance_face (bool, optional): Apply face enhancement. Defaults to true. " +
-      "- depth_effect (bool, optional): Apply a depth-of-field background effect. Defaults to true. " +
-      "- output_format (str, optional): 'png', 'jpg', or 'webp'. Defaults to 'png'.",
-    portraitEnhanceSchema,
-    async (input, extra) => callTool(async () => {
-      const media_url = await resolveInput(getClient(extra), {
-        media_url: input.image_url,
-        media_file: input.media_file,
-        media_type: "image",
-      });
-      return getClient(extra).post("/images/portrait-enhance", {
-        image_url: media_url,
-        enhance_face: input.enhance_face,
-        depth_effect: input.depth_effect,
-        output_format: input.output_format,
-      });
-    }),
-  );
-
-  defineTool(
     "blur_faces",
     TOOL_META["blur_faces"],
     "This tool will detect and blur every face in an image or video. " +
@@ -308,29 +280,6 @@ export function registerTools(
   );
 
   defineTool(
-    "remove_object_from_video",
-    TOOL_META["remove_object_from_video"],
-    "This tool will remove a named object from a video, inpainting the area it occupied. This is an asynchronous operation; use get_job_status with the returned job_id to retrieve the result. " +
-      "It takes the following arguments: " +
-      "- media_file or video_url (one required): The video to process, either an uploaded file or a public URL. " +
-      "- object_text (str, required): Short description of the object to remove (e.g. 'person', 'car'). " +
-      "- duration_seconds (number, optional): Limit processing to the first N seconds (max 60).",
-    removeObjectFromVideoSchema,
-    async (input, extra) => callTool(async () => {
-      const media_url = await resolveInput(getClient(extra), {
-        media_url: input.video_url,
-        media_file: input.media_file,
-        media_type: "video",
-      });
-      return getClient(extra).post("/videos/object-removal", {
-        video_url: media_url,
-        object_text: input.object_text,
-        duration_seconds: input.duration_seconds,
-      });
-    }),
-  );
-
-  defineTool(
     "detect_nsfw",
     TOOL_META["detect_nsfw"],
     "This tool will scan an image or video and report whether it contains unsafe (NSFW) content. " +
@@ -355,15 +304,17 @@ export function registerTools(
     "blur_anything",
     TOOL_META["blur_anything"],
     "This tool will blur whatever you describe in a text prompt, anywhere it appears in an image or video (e.g. 'the red car' or 'all phone screens'). " +
+      "It cannot be used to target a person's face or identity; use blur_faces or face_anonymization for that. " +
       "It takes the following arguments: " +
       "- media_file or media_url (one required): The image/video to process, either an uploaded file or a public URL. " +
       "- media_type (str, required): 'image' or 'video'. " +
-      "- prompt (str, required): Natural-language description of what to blur. " +
+      "- prompt (str, required): Natural-language description of the object to blur. Must not describe a person's face or identity. " +
       "- blur_strength (number, optional): Blur intensity from 0 to 1. Defaults to 0.7. " +
       "- pixelated (bool, optional): Render as pixelation instead of a smooth blur. Defaults to false. " +
       "- pixelation_strength (number, optional): Pixelation block size when pixelated is true.",
     blurAnythingSchema,
     async (input, extra) => callTool(async () => {
+      assertNotIdentityTargeted(input.prompt);
       const resolved_url = await resolveInput(getClient(extra), {
         media_url: input.media_url,
         media_file: input.media_file,
@@ -412,7 +363,7 @@ export function registerTools(
   defineTool(
     "get_job_status",
     TOOL_META["get_job_status"],
-    "This tool will fetch the status and result of an asynchronous BGBlur job (returned by tools like blur_video_background, remove_object_from_video, or face_anonymization). " +
+    "This tool will fetch the status and result of an asynchronous BGBlur job (returned by tools like blur_video_background or face_anonymization). " +
       "It takes the following argument: " +
       "- job_id (str, required): The job_id returned by the asynchronous tool call.",
     getJobStatusSchema,
