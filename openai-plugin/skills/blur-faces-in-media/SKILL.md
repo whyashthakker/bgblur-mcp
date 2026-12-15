@@ -1,0 +1,14 @@
+---
+name: blur-faces-in-media
+description: Blur every face in an image or video using BGBlur. Use when the user wants to anonymize or redact faces in a photo or video for privacy.
+---
+
+Use this skill when the user asks to blur, hide, or anonymize faces in an image or video.
+
+1. Identify the media: a public URL, or a local file (upload it with `upload_image`/`upload_video` first if needed).
+2. Determine `media_type` ("image" or "video") from the file or user's description.
+3. Call `blur_faces` with `media_url` (or `media_file`), `media_type`, and any requested `blur_strength` (0-1, default 0.8) or `pixelated` preference.
+4. If the call returns a `job_id` instead of a finished output (async video jobs), tell the user and offer to check status with `get_job_status`.
+5. Report the resulting output URL to the user.
+
+Do not use this skill to blur a specific named individual's face while leaving others unblurred — `blur_faces` blurs all detected faces. If the user wants to target one described object instead of faces, use the blur-described-object skill.

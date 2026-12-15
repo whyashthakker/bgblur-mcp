@@ -187,6 +187,21 @@ app.use((req: any, res: any, next: any) => {
 //
 // Keep the host-level discovery URL for clients that probe the origin first.
 // Both discovery URLs identify /mcp as the same protected resource.
+// ─── OpenAI Apps domain verification ─────────────────────────────────────────
+//
+// OpenAI verifies control of this MCP host by requesting a one-time token at
+// the origin-root well-known URL. Must return ONLY the exact token as plain
+// text — no JSON, no extra whitespace/formatting.
+const OPENAI_APPS_CHALLENGE_TOKEN = process.env.OPENAI_APPS_CHALLENGE_TOKEN;
+
+app.get("/.well-known/openai-apps-challenge", (_req: any, res: any) => {
+  if (!OPENAI_APPS_CHALLENGE_TOKEN) {
+    res.status(404).end();
+    return;
+  }
+  res.type("text/plain").send(OPENAI_APPS_CHALLENGE_TOKEN);
+});
+
 app.get("/.well-known/oauth-protected-resource", (_req: any, res: any) => {
   res.json({
     resource: mcpServerUrl.href,

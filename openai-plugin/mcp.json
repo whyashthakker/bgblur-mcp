@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "bgblur": {
+      "type": "streamable-http",
+      "url": "https://mcp.bgblur.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://www.bgblur.com/oauth/authorize",
+            "tokenUrl": "https://www.bgblur.com/oauth/token",
+            "registrationUrl": "https://www.bgblur.com/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

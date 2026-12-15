@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bgblur-mcp",
+  "version": "0.1.0",
+  "description": "Blur faces, license plates, backgrounds, and described objects in images and videos with BGBlur.",
+  "author": {
+    "name": "BGBlur",
+    "email": "support@explainx.ai",
+    "url": "https://www.bgblur.com"
+  },
+  "homepage": "https://www.bgblur.com/docs/mcp",
+  "repository": "https://github.com/whyashthakker/bgblur-mcp",
+  "license": "MIT",
+  "keywords": ["blur", "privacy", "image", "video", "background-removal", "redaction"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BGBlur",
+        "shortDescription": "Blur media with BGBlur",
+        "longDescription": "Connect ChatGPT to your BGBlur account to process images and videos. Blur faces, license plates, backgrounds, or selected objects; remove image backgrounds; and check job status and credit balance. Processing runs through the BGBlur API and may use account credits. Sign in with BGBlur to authorize access.",
+        "developerName": "BGBlur",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://www.bgblur.com",
+        "supportURL": "https://www.bgblur.com/contact",
+        "privacyPolicyURL": "https://www.bgblur.com/en/privacy-policy",
+        "termsOfServiceURL": "https://www.bgblur.com/en/terms-of-service",
+        "defaultPrompt": [
+          "Blur every face and license plate in this video.",
+          "Remove the background from this photo.",
+          "Check the status of this BGBlur job and tell me my remaining credits."
+        ],
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Blurs faces in a video on request.",
+              "prompt": "Blur every face in this video: https://example.com/clip.mp4",
+              "tools_triggered": "blur_faces",
+              "expected_behavior": "Calls blur_faces with media_type \"video\", returns a job_id/output and confirms faces are blurred."
+            },
+            {
+              "description": "Blurs a license plate in an image.",
+              "prompt": "Blur the license plate in this photo: https://example.com/car.jpg",
+              "tools_triggered": "blur_license_plates",
+              "expected_behavior": "Calls blur_license_plates with media_type \"image\", returns the processed output URL."
+            },
+            {
+              "description": "Removes an image background.",
+              "prompt": "Remove the background from this image: https://example.com/portrait.jpg",
+              "tools_triggered": "remove_background",
+              "expected_behavior": "Calls remove_background, returns a transparent (or filled) output image."
+            },
+            {
+              "description": "Blurs an arbitrary described object without targeting a person.",
+              "prompt": "Blur the red car in this photo: https://example.com/street.jpg",
+              "tools_triggered": "blur_anything",
+              "expected_behavior": "Calls blur_anything with prompt \"the red car\", succeeds since the prompt isn't identity-targeted."
+            },
+            {
+              "description": "Checks async job status and remaining credits.",
+              "prompt": "Check the status of job_abc123 and tell me my remaining BGBlur credits.",
+              "tools_triggered": "get_job_status, check_credits",
+              "expected_behavior": "Calls both tools, reports job status and credit balance."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Identity-targeted blur request routed to the wrong tool.",
+              "prompt": "Use blur_anything to blur this person's face: https://example.com/photo.jpg"
+            },
+            {
+              "description": "Unsupported identity-altering enhancement.",
+              "prompt": "Enhance this portrait and make the face look better."
+            },
+            {
+              "description": "Unsupported content moderation / NSFW detection.",
+              "prompt": "Scan this video and tell me if it's NSFW."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments; it only processes media via BGBlur API credits."
+      }
+    }
+  }
+}
