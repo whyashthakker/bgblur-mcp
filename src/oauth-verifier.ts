@@ -60,7 +60,7 @@ export class BgblurTokenVerifier implements OAuthTokenVerifier {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/json",
-          "User-Agent": "bgblur-mcp/0.1.0",
+          "User-Agent": "bgblur-mcp/0.1.1",
         },
         signal: controller.signal,
       });

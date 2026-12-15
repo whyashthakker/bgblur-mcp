@@ -33,7 +33,9 @@ const READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
-  openWorldHint: true,
+  // These reads are limited to the authenticated account or BGBlur's own
+  // feature catalog; they do not query arbitrary public entities.
+  openWorldHint: false,
 } satisfies ToolAnnotations;
 
 // Processing tools create outputs and spend credits. Claude must ask before

@@ -85,7 +85,10 @@ function createServer() {
   const baseConfig = loadBaseConfig();
   const server = new McpServer({
     name: "bgblur",
-    version: "0.1.0",
+    version: "0.1.1",
+  }, {
+    instructions:
+      "BGBlur processes user-provided images and videos to blur faces, license plates, backgrounds, or described objects, and can remove image backgrounds. It can also check BGBlur credits and processing job status. Processing and uploads create or modify remote media and consume account credits; get the user's authorization before starting them. Use only the requested tool and media, and return the resulting job status or output URL without exposing account credentials.",
   });
 
   registerTools(server, (extra) => {
@@ -226,7 +229,7 @@ app.get("/health", (_req: any, res: any) => {
   res.json({
     ok: true,
     service: "bgblur-mcp",
-    version: "0.1.0",
+    version: "0.1.1",
     uptime: Date.now() - startTime,
     environment: NODE_ENV,
     oauthDiscovery: getOAuthProtectedResourceMetadataUrl(mcpServerUrl),

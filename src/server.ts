@@ -14,7 +14,7 @@ async function main() {
   const config = loadConfig();
   const server = new McpServer({
     name: "bgblur",
-    version: "0.1.0",
+    version: "0.1.1",
   });
   const client = new BgblurClient(config);
 

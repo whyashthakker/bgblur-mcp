@@ -1,6 +1,6 @@
 {
   "name": "bgblur-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official MCP server for BGBlur public API tools.",
   "type": "module",
   "bin": {
