@@ -10,7 +10,14 @@ export function registerWorkspace(server: McpServer) {
     description: "Interactive media processing workspace",
     mimeType: RESOURCE_MIME_TYPE,
   }, async () => {
-    const script = readFileSync(new URL("../dist/widget.js", import.meta.url), "utf8").replace(/<\/script/gi, "<\\/script");
+    let script: string;
+    try {
+      script = readFileSync(new URL("../dist/widget.js", import.meta.url), "utf8").replace(/<\/script/gi, "<\\/script");
+    } catch (error) {
+      throw new Error(
+        `BGBlur workspace bundle is unavailable: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
     return { contents: [{
       uri: WORKSPACE_URI,
       mimeType: RESOURCE_MIME_TYPE,

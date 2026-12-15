@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bgblur-mcp",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "description": "Blur faces, license plates, backgrounds, and described objects in images and videos with BGBlur.",
   "author": {
     "name": "BGBlur",
@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "BGBlur",
         "shortDescription": "Blur media with BGBlur",
-        "longDescription": "Connect ChatGPT to your BGBlur account to process images and videos. Blur faces, license plates, backgrounds, or selected objects; remove image backgrounds; and check job status and credit balance. Processing runs through the BGBlur API and may use account credits. Sign in with BGBlur to authorize access.",
+        "longDescription": "Connect ChatGPT to your BGBlur account to process images and videos. Open the interactive workspace to choose media, preview an image or video, adjust processing settings, and view results. Blur faces, license plates, backgrounds, or selected objects; remove image backgrounds; and check job status and credit balance. Processing runs through the BGBlur API and may use account credits.",
         "developerName": "BGBlur",
         "category": "Creativity",
         "capabilities": [
@@ -37,9 +37,9 @@
         "privacyPolicyURL": "https://www.bgblur.com/en/privacy-policy",
         "termsOfServiceURL": "https://www.bgblur.com/en/terms-of-service",
         "defaultPrompt": [
+          "Open the BGBlur workspace.",
           "Blur every face and license plate in this video.",
-          "Remove the background from this photo.",
-          "Check the status of this BGBlur job and tell me my remaining credits."
+          "Remove the background from this photo."
         ],
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
@@ -100,7 +100,7 @@
         "commerce_description": "This plugin does not sell products or process payments; it only processes media via BGBlur API credits."
       },
       "publication": {
-        "release_notes": "Adds OAuth account connection and tools for face and license plate blurring, background blur and removal, described-object blur, job status, and credit checks."
+        "release_notes": "Adds an interactive BGBlur workspace served by the MCP server for media selection, processing controls, previews, results, and job status. Existing tools remain available."
       }
     }
   }

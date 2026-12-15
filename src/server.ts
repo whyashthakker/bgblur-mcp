@@ -19,7 +19,14 @@ async function main() {
   });
   const client = new BgblurClient(config);
 
-  registerWorkspace(server);
+  try {
+    registerWorkspace(server);
+  } catch (error) {
+    console.error(
+      "Workspace registration failed, continuing without it:",
+      error instanceof Error ? error.message : String(error)
+    );
+  }
   registerTools(server, () => client, { enableLocalUploads: true });
 
   const transport = new StdioServerTransport();
