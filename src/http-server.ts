@@ -155,9 +155,9 @@ app.use((_req: any, res: any, next: any) => {
   res.header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   res.header(
     "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, Mcp-Session-Id"
+    "Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version"
   );
-  res.header("Access-Control-Expose-Headers", "Mcp-Session-Id");
+  res.header("Access-Control-Expose-Headers", "Mcp-Session-Id, Mcp-Protocol-Version");
   if (_req.method === "OPTIONS") {
     res.sendStatus(204);
     return;
