@@ -1,6 +1,6 @@
 {
   "name": "bgblur-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Official MCP server for BGBlur public API tools.",
   "type": "module",
   "bin": {
@@ -14,19 +14,27 @@
   "scripts": {
     "dev": "tsx src/server.ts",
     "dev:http": "tsx src/http-server.ts",
-    "build": "tsup src/server.ts src/http-server.ts --format esm --dts --clean",
-    "build:http": "tsup src/http-server.ts --format esm --dts --clean",
+    "build": "tsup src/server.ts src/http-server.ts --format esm --dts --clean && esbuild src/widget.tsx --bundle --format=iife --platform=browser --minify --outfile=dist/widget.js",
+    "build:http": "npm run build",
     "start": "node dist/server.js",
     "start:http": "node dist/http-server.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^0.3.0",
     "@modelcontextprotocol/sdk": "^1.13.2",
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^3.25.67"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^20.19.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "tsup": "^8.5.0",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3",

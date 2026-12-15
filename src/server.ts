@@ -6,6 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { BgblurClient } from "./bgblur-client.js";
 import { loadConfig } from "./config.js";
 import { registerTools } from "./tools/register.js";
+import { registerWorkspace } from "./ui.js";
 
 process.on("SIGTERM", () => process.exit(0));
 process.on("SIGINT", () => process.exit(0));
@@ -14,10 +15,11 @@ async function main() {
   const config = loadConfig();
   const server = new McpServer({
     name: "bgblur",
-    version: "0.1.1",
+    version: "0.2.0",
   });
   const client = new BgblurClient(config);
 
+  registerWorkspace(server);
   registerTools(server, () => client, { enableLocalUploads: true });
 
   const transport = new StdioServerTransport();

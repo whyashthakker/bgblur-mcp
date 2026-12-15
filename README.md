@@ -458,3 +458,36 @@ MIT License
 - Website: https://bgblur.com
 - MCP Protocol: https://modelcontextprotocol.io
 - Claude: https://claude.ai
+
+## Interactive ChatGPT workspace
+
+The HTTP MCP server now also exposes `open_bgblur_workspace` and the resource
+`ui://bgblur/workspace-v1.html` (`text/html;profile=mcp-app`). ChatGPT and other
+MCP Apps hosts can render this workspace in a conversation. The existing
+processing tools remain available without a UI.
+
+The workspace accepts a public HTTPS media URL or a local image/video file. It
+calls the existing BGBlur tools over the MCP Apps bridge; BGBlur credentials
+stay on the MCP server. Image files are limited to 10 MiB and video files to
+25 MiB for inline upload. Use public URLs for larger files. The UI can select
+face blur, plate blur, image background blur/removal, described-object blur, or
+video background blur, and can check asynchronous job status. A processed media
+link opens through the host bridge.
+
+### Build and deployment
+
+`npm ci && npm run build` produces `dist/http-server.js` and `dist/widget.js`.
+The existing Dockerfile copies both into its final image. Continue using
+`npm run start:http` and the existing `https://mcp.bgblur.com/mcp` endpoint.
+The OAuth and BGBlur API environment variables are unchanged; see
+`.env.example`. The `/health` endpoint remains available.
+
+The server UI is hosted by the MCP endpoint and requires no new plugin ZIP.
+After deployment, request an MCP rescan in the OpenAI plugin dashboard and
+confirm `open_bgblur_workspace` appears with a UI resource. Test it in a new
+ChatGPT conversation with a connected BGBlur account. A rollback uses the
+previous Railway deployment image; the existing MCP URL remains the same.
+
+The local MCP integration test confirms resource discovery and tool metadata.
+Rendering inside ChatGPT and real media processing require a connected account
+and must be checked in the target host before claiming production compatibility.

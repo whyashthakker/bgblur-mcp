@@ -24,6 +24,12 @@ export async function resolveMediaInput(
   }
 
   if (input.media_file) {
+    // Keep MCP requests bounded before decoding base64 into memory. Large media
+    // should be supplied as a public URL instead.
+    const maxBytes = input.media_type === "image" ? 10 * 1024 * 1024 : 25 * 1024 * 1024;
+    if (input.media_file.length > Math.ceil(maxBytes * 4 / 3) + 256) {
+      throw new Error(`Uploaded ${input.media_type} exceeds the supported size. Use a public HTTPS URL for larger media.`);
+    }
     let buffer: Buffer;
     let fileName = "upload.bin";
     let fileType = "application/octet-stream";
@@ -33,6 +39,7 @@ export async function resolveMediaInput(
       const matches = input.media_file.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.+)$/);
       if (matches) {
         fileType = matches[1];
+        if (!fileType.startsWith(`${input.media_type}/`)) throw new Error("Media file type does not match media_type.");
         buffer = Buffer.from(matches[2], "base64");
         const ext = fileType.split("/")[1] || "bin";
         fileName = `upload.${ext}`;
@@ -56,6 +63,8 @@ export async function resolveMediaInput(
         ? "media_file must be a base64 string, data URI, or valid local file path"
         : "media_file must be a base64 string or data URI; server file paths are not supported over HTTP");
     }
+
+    if (buffer.length > maxBytes) throw new Error("Uploaded media exceeds the supported size.");
 
     // Upload to our backend using the presigned URL flow in bgblur-client
     const uploadResult = await client.uploadLocalFile(input.media_type, {

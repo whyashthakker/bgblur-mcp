@@ -25,7 +25,8 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
+import express from "express";
+import { hostHeaderValidation, localhostHostValidation } from "@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   mcpAuthMetadataRouter,
@@ -38,6 +39,7 @@ import type { Server } from "node:http";
 import { BgblurClient } from "./bgblur-client.js";
 import { loadBaseConfig } from "./config.js";
 import { registerTools } from "./tools/register.js";
+import { registerWorkspace } from "./ui.js";
 import { BgblurTokenVerifier } from "./oauth-verifier.js";
 
 // ─── Configuration ───────────────────────────────────────────────────────────
@@ -85,12 +87,13 @@ function createServer() {
   const baseConfig = loadBaseConfig();
   const server = new McpServer({
     name: "bgblur",
-    version: "0.1.1",
+    version: "0.2.0",
   }, {
     instructions:
       "BGBlur processes user-provided images and videos to blur faces, license plates, backgrounds, or described objects, and can remove image backgrounds. It can also check BGBlur credits and processing job status. Processing and uploads create or modify remote media and consume account credits; get the user's authorization before starting them. Use only the requested tool and media, and return the resulting job status or output URL without exposing account credentials.",
   });
 
+  registerWorkspace(server);
   registerTools(server, (extra) => {
     // `extra.authInfo` is populated by the `requireBearerAuth` middleware.
     // The token here is the raw bearer value — either an API key (local
@@ -145,12 +148,13 @@ const tokenVerifier = new BgblurTokenVerifier({
 
 // ─── Express app ─────────────────────────────────────────────────────────────
 
-const app = createMcpExpressApp({
-  host: HOST,
-  allowedHosts: process.env.ALLOWED_HOSTS?.split(",")
-    .map((h) => h.trim())
-    .filter(Boolean),
-});
+const app = express();
+const allowedHosts = process.env.ALLOWED_HOSTS?.split(",").map((h) => h.trim()).filter(Boolean);
+if (allowedHosts) app.use(hostHeaderValidation(allowedHosts));
+else if (["127.0.0.1", "localhost", "::1"].includes(HOST)) app.use(localhostHostValidation());
+// Parse large media only after bearer authentication. Base64 video uploads are
+// capped at 25 MiB in media-resolver, which fits within this 36 MiB JSON limit.
+const mcpJson = express.json({ limit: "36mb" });
 
 // CORS — required for web Claude / ChatGPT to reach the MCP endpoint
 app.use((_req: any, res: any, next: any) => {
@@ -229,7 +233,7 @@ app.get("/health", (_req: any, res: any) => {
   res.json({
     ok: true,
     service: "bgblur-mcp",
-    version: "0.1.1",
+    version: "0.2.0",
     uptime: Date.now() - startTime,
     environment: NODE_ENV,
     oauthDiscovery: getOAuthProtectedResourceMetadataUrl(mcpServerUrl),
@@ -281,8 +285,8 @@ async function mcpHandler(req: any, res: any) {
   }
 }
 
-app.post("/mcp", authMiddleware, mcpHandler);
-app.post("/", authMiddleware, mcpHandler);
+app.post("/mcp", authMiddleware, mcpJson, mcpHandler);
+app.post("/", authMiddleware, mcpJson, mcpHandler);
 
 app.get("/mcp", (_req: any, res: any) => {
   res.status(405).json({
