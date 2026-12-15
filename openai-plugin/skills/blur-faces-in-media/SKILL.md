@@ -5,7 +5,7 @@ description: Blur every face in an image or video using BGBlur. Use when the use
 
 Use this skill when the user asks to blur, hide, or anonymize faces in an image or video.
 
-1. Identify the media: a public URL, or a local file (upload it with `upload_image`/`upload_video` first if needed).
+1. Identify the media: use a public HTTPS URL, or pass an attached image/video as `media_file` when ChatGPT provides its contents to the tool. This remote plugin cannot read local filesystem paths.
 2. Determine `media_type` ("image" or "video") from the file or user's description.
 3. Call `blur_faces` with `media_url` (or `media_file`), `media_type`, and any requested `blur_strength` (0-1, default 0.8) or `pixelated` preference.
 4. If the call returns a `job_id` instead of a finished output (async video jobs), tell the user and offer to check status with `get_job_status`.

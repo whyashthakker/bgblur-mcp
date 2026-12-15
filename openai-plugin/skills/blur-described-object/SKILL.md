@@ -5,7 +5,7 @@ description: Blur any object described in a text prompt (e.g. "the red car", "al
 
 Use this skill when the user wants to blur something they describe in words, rather than faces or license plates specifically.
 
-1. Identify the media: a public URL, or a local file (upload it with `upload_image`/`upload_video` first if needed).
+1. Identify the media: use a public HTTPS URL, or pass an attached image/video as `media_file` when ChatGPT provides its contents to the tool. This remote plugin cannot read local filesystem paths.
 2. Determine `media_type` ("image" or "video") and write a short natural-language `prompt` describing the object to blur.
 3. Call `blur_anything` with `media_url` (or `media_file`), `media_type`, `prompt`, and any requested `blur_strength`, `pixelated`, or `pixelation_strength`.
 4. Report the resulting output URL to the user.
